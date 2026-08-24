@@ -1,0 +1,10 @@
+-- CreateTable
+CREATE TABLE "HallTable" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "hallId" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "capacity" INTEGER NOT NULL DEFAULT 10,
+    "type" TEXT NOT NULL DEFAULT 'regular',
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "HallTable_hallId_fkey" FOREIGN KEY ("hallId") REFERENCES "Hall" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+);

@@ -1,26 +1,59 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf7f4;
+  --foreground: #2f2822;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Elegant, romantic palette: a dusty-rose / wine primary in place of
+   Tailwind's default indigo, and a warm taupe neutral in place of slate.
+   Every existing `indigo-*` / `slate-*` utility across the app picks this
+   up automatically. */
+@theme {
+  --color-indigo-50: #fbf1f2;
+  --color-indigo-100: #f5e0e3;
+  --color-indigo-200: #ebc7cd;
+  --color-indigo-300: #dba3ac;
+  --color-indigo-400: #c67c89;
+  --color-indigo-500: #ab5c6b;
+  --color-indigo-600: #8c4a56;
+  --color-indigo-700: #723a44;
+  --color-indigo-800: #5c2e36;
+  --color-indigo-900: #4a262c;
+
+  --color-slate-50: #faf7f4;
+  --color-slate-100: #f2ece5;
+  --color-slate-200: #e7ddd2;
+  --color-slate-300: #d6c7b8;
+  --color-slate-400: #b7a493;
+  --color-slate-500: #9c8776;
+  --color-slate-600: #7d6b5a;
+  --color-slate-700: #5f5142;
+  --color-slate-800: #443a2f;
+  --color-slate-900: #2f2822;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+input,
+select,
+textarea {
+  color: #2f2822;
 }

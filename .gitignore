@@ -39,3 +39,21 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/src/generated/prisma
+
+# sqlite dev database
+/prisma/dev.db
+/prisma/dev.db-journal
+
+# local backups (contain real guest data — never commit)
+/backups/
+
+# AI tool provisioning (auto-recreated per machine, not app code)
+/.claude/
+/.agents/
+/.windsurf/
+skills-lock.json
+
+# stray local file, not part of the project
+/Claude.dmg

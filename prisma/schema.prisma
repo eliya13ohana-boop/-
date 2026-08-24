@@ -1,0 +1,153 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model HallOwner {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String   @default("")
+  createdAt    DateTime @default(now())
+
+  halls Hall[]
+}
+
+model Hall {
+  id                String    @id @default(cuid())
+  ownerId           String
+  owner             HallOwner @relation(fields: [ownerId], references: [id])
+  name              String
+  address           String?
+  defaultTableQuota Int       @default(8)
+  defaultVipQuota   Int       @default(2)
+  roomWidth         Float     @default(20)
+  roomDepth         Float     @default(14)
+  createdAt         DateTime  @default(now())
+
+  events  Event[]
+  tables  HallTable[]
+  objects HallObject[]
+}
+
+model HallObject {
+  id        String   @id @default(cuid())
+  hallId    String
+  hall      Hall     @relation(fields: [hallId], references: [id])
+  type      String
+  label     String?
+  x         Float    @default(0)
+  z         Float    @default(0)
+  rotation  Float    @default(0)
+  createdAt DateTime @default(now())
+}
+
+model HallTable {
+  id        String   @id @default(cuid())
+  hallId    String
+  hall      Hall     @relation(fields: [hallId], references: [id])
+  name      String
+  capacity  Int      @default(10)
+  type      String   @default("regular") // regular | vip
+  createdAt DateTime @default(now())
+}
+
+model Event {
+  id          String   @id @default(cuid())
+  hallId      String
+  hall        Hall     @relation(fields: [hallId], references: [id])
+  coupleNames String
+
+  partner1FirstName String  @default("")
+  partner1LastName  String  @default("")
+  partner1Phone     String?
+  partner1ExtraPhone String?
+  partner1Email     String?
+  partner2FirstName String  @default("")
+  partner2LastName  String  @default("")
+  partner2Phone     String?
+  partner2ExtraPhone String?
+  partner2Email     String?
+
+  eventDate   DateTime
+  accessToken String   @unique
+  accessPin   String   @default("")
+  tableQuota  Int      @default(8)
+  vipQuota    Int      @default(2)
+  createdAt   DateTime @default(now())
+
+  guests    Guest[]
+  tables    Table[]
+  tags      Tag[]
+  conflicts SeatingConflict[]
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id])
+  name      String
+  color     String   @default("#6366f1")
+  createdAt DateTime @default(now())
+
+  guests Guest[]
+
+  @@unique([eventId, name])
+}
+
+model Guest {
+  id             String   @id @default(cuid())
+  eventId        String
+  event          Event    @relation(fields: [eventId], references: [id])
+  name           String
+  phone          String?
+  side           String?
+  tagId          String?
+  tag            Tag?     @relation(fields: [tagId], references: [id])
+  rsvpStatus     String   @default("PENDING") // PENDING | YES | NO | MAYBE
+  rsvpToken      String   @unique
+  partySize      Int      @default(1)
+  companionsNote String? // e.g. "אישה + 2 ילדים"
+  tableId        String?
+  table          Table?   @relation(fields: [tableId], references: [id])
+  seatIndex      Int?
+  createdAt      DateTime @default(now())
+
+  conflictsAsA SeatingConflict[] @relation("ConflictA")
+  conflictsAsB SeatingConflict[] @relation("ConflictB")
+}
+
+model Table {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id])
+  name      String
+  capacity  Int      @default(10)
+  type      String   @default("regular") // regular | vip
+  location  String? // e.g. "קרוב לבמה" / "רחוק מהבמה"
+  posX      Float    @default(0)
+  posY      Float    @default(0)
+  createdAt DateTime @default(now())
+
+  guests Guest[]
+}
+
+model SeatingConflict {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id])
+  guestAId  String
+  guestA    Guest    @relation("ConflictA", fields: [guestAId], references: [id])
+  guestBId  String
+  guestB    Guest    @relation("ConflictB", fields: [guestBId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([eventId, guestAId, guestBId])
+}
